@@ -1,0 +1,35 @@
+From 48ffb8ebb695a9d572b31fc9c4785ad268c28f83 Mon Sep 17 00:00:00 2001
+From: akifakif32 <mhmtkfdrn@gmail.com>
+Date: Mon, 28 Dec 2026 18:32:18 +0300
+Subject: [PATCH] SystemUI: Remove the blur together with the dim when a dialog
+ closes
+
+Only the dim was removed as a dialog shrinks back into its button. The blur
+stayed until the animation ended, about 0.4 s after the power menu was gone.
+
+Assisted-by: LLM
+---
+ .../android/systemui/animation/DialogTransitionAnimator.kt | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/animation/src/com/android/systemui/animation/DialogTransitionAnimator.kt b/packages/SystemUI/animation/src/com/android/systemui/animation/DialogTransitionAnimator.kt
+index 5ccd90d..e4e4943 100644
+--- a/packages/SystemUI/animation/src/com/android/systemui/animation/DialogTransitionAnimator.kt
++++ b/packages/SystemUI/animation/src/com/android/systemui/animation/DialogTransitionAnimator.kt
+@@ -1003,8 +1003,11 @@ class AnimatedDialog(
+             controller = endController,
+             isLaunching = false,
+             onLaunchAnimationStart = {
+-                // Remove the dim background as soon as we start the animation.
+-                dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
++                // Remove the dim and the blur behind the dialog as soon as we start the animation.
++                dialog.window?.clearFlags(
++                    WindowManager.LayoutParams.FLAG_DIM_BEHIND or
++                        WindowManager.LayoutParams.FLAG_BLUR_BEHIND
++                )
+ 
+                 // While collapsing the dialog with animation, allow other quick tiles to be
+                 // clickable.
+-- 
+2.48.1
+
