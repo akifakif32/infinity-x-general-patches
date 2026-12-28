@@ -1,0 +1,47 @@
+From 64d175d38640d75a621ea6bfe1347fb881a138a3 Mon Sep 17 00:00:00 2001
+From: akifakif32 <mhmtkfdrn@gmail.com>
+Date: Mon, 28 Dec 2026 17:34:51 +0300
+Subject: [PATCH] SystemUI: Open the shade for swipes that begin just below the
+ status bar
+
+The system hands such a swipe to the status bar window with the finger already
+below it. No view is there to receive it, so nothing happened, on the home screen
+and in every app. Start it at the edge of the bar.
+
+Assisted-by: LLM
+---
+ .../statusbar/window/StatusBarWindowView.java         | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowView.java b/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowView.java
+index 28c2312..5c34dc4 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/window/StatusBarWindowView.java
+@@ -23,6 +23,7 @@ import android.content.res.Configuration;
+ import android.graphics.Insets;
+ import android.util.AttributeSet;
+ import android.view.DisplayCutout;
++import android.view.MotionEvent;
+ import android.view.View;
+ import android.view.WindowInsets;
+ import android.widget.FrameLayout;
+@@ -84,6 +85,16 @@ public class StatusBarWindowView extends FrameLayout {
+         }
+     }
+ 
++    @Override
++    public boolean dispatchTouchEvent(MotionEvent ev) {
++        // A swipe that begins just below the status bar is handed to this window once it has moved
++        // on. Start it at the edge of the bar, or there is no view under it to receive it.
++        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && ev.getY() >= getHeight()) {
++            ev.setLocation(ev.getX(), getHeight() - 1);
++        }
++        return super.dispatchTouchEvent(ev);
++    }
++
+     @Override
+     public WindowInsets onApplyWindowInsets(WindowInsets windowInsets) {
+         final Insets insets = windowInsets.getInsetsIgnoringVisibility(systemBars());
+-- 
+2.48.1
+
