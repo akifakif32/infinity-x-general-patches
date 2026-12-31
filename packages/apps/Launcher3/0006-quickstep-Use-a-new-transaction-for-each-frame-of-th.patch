@@ -1,0 +1,39 @@
+From a6d9408498d64650a4e06d1427f843196ee4d696 Mon Sep 17 00:00:00 2001
+From: akifakif32 <mhmtkfdrn@gmail.com>
+Date: Thu, 31 Dec 2026 05:02:41 +0300
+Subject: [PATCH] quickstep: Use a new transaction for each frame of the
+ closing animation
+
+The fallback closing animation kept one transaction for all its frames,
+while the render thread was still merging the previous one. The launcher
+crashed in Transaction::setMatrix(). Create it on every frame, like AOSP
+and the other animations do.
+
+Assisted-by: LLM
+---
+ .../src/com/android/launcher3/QuickstepTransitionManager.java   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+index 52a7b70..829e56a 100644
+--- a/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
++++ b/quickstep/src/com/android/launcher3/QuickstepTransitionManager.java
+@@ -1874,7 +1874,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+         Point tmpPos = new Point();
+         Rect tmpRect = new Rect();
+         Rect fallbackCrop = new Rect();
+-        SurfaceTransaction transaction = new SurfaceTransaction();
+         ValueAnimator closingAnimator = ValueAnimator.ofFloat(0, 1);
+         int duration = CLOSING_TRANSITION_DURATION_MS;
+         float windowCornerRadius = getWindowCornerRadius(mLauncher);
+@@ -1894,6 +1893,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
+ 
+             @Override
+             public void onUpdate(float percent, boolean initOnly) {
++                SurfaceTransaction transaction = new SurfaceTransaction();
+                 for (int i = appTargets.length - 1; i >= 0; i--) {
+                     RemoteAnimationTarget target = appTargets[i];
+                     SurfaceProperties builder = transaction.forSurface(target.leash);
+-- 
+2.48.1
+
